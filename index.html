@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mermaid Dojo — 記法トレーニング</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+/* ===== Reset ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#1e1e1e;
+  --sidebar:#252526;
+  --panel:#1e1e1e;
+  --border:#3c3c3c;
+  --header:#2d2d2d;
+  --accent:#007acc;
+  --accent-h:#1a8ad4;
+  --green:#4ec9b0;
+  --yellow:#dcdcaa;
+  --orange:#ce9178;
+  --purple:#c586c0;
+  --text:#d4d4d4;
+  --text-dim:#858585;
+  --text-bright:#ffffff;
+  --error:#f48771;
+  --error-bg:#3e1a1a;
+  --btn:#3a3a3a;
+  --btn-h:#4a4a4a;
+  --r:6px;
+  --font-code:'Cascadia Code','Fira Code','Consolas',monospace;
+  --font-ui:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--font-ui);background:var(--bg);color:var(--text);display:flex;flex-direction:column}
+
+/* ===== Scrollbar ===== */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#444;border-radius:3px}
+
+/* ===== Header ===== */
+header{
+  background:var(--header);
+  border-bottom:2px solid var(--accent);
+  height:50px;padding:0 16px;
+  display:flex;align-items:center;gap:12px;
+  flex-shrink:0;user-select:none;
+}
+.logo{font-size:15px;font-weight:700;color:#fff;display:flex;align-items:center;gap:8px}
+.logo-sub{font-size:11px;font-weight:400;color:var(--text-dim);margin-left:2px}
+
+.mode-tabs{display:flex;gap:4px;margin-left:20px}
+.mode-tab{
+  background:transparent;color:var(--text-dim);
+  border:1px solid transparent;border-radius:var(--r);
+  padding:5px 14px;font-size:12px;font-weight:600;cursor:pointer;
+  transition:all .15s;letter-spacing:.3px;
+}
+.mode-tab:hover{background:var(--btn);color:var(--text)}
+.mode-tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+.header-right{display:flex;align-items:center;gap:8px;margin-left:auto}
+.progress-label{font-size:11px;color:var(--text-dim)}
+.progress-bar-wrap{width:120px;height:6px;background:#333;border-radius:3px;overflow:hidden}
+.progress-bar{height:100%;background:var(--green);border-radius:3px;transition:width .4s}
+
+/* ===== Layout ===== */
+main{flex:1;display:flex;overflow:hidden;min-height:0}
+
+/* ===== Sidebar (exercise list) ===== */
+#sidebar{
+  width:240px;flex-shrink:0;
+  background:var(--sidebar);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+.sidebar-header{
+  padding:12px 14px 8px;
+  font-size:10px;font-weight:700;
+  color:var(--text-dim);letter-spacing:.8px;text-transform:uppercase;
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+#exercise-list{flex:1;overflow-y:auto}
+
+.ex-group-label{
+  padding:8px 14px 4px;
+  font-size:10px;color:var(--text-dim);
+  font-weight:600;letter-spacing:.6px;text-transform:uppercase;
+  display:flex;align-items:center;gap:6px;
+}
+.ex-item{
+  display:flex;align-items:center;gap:8px;
+  padding:7px 14px;font-size:12px;cursor:pointer;
+  border-left:3px solid transparent;
+  transition:background .1s,border-color .1s;
+  line-height:1.3;
+}
+.ex-item:hover{background:#2a2a2a}
+.ex-item.active{background:#1a2a3a;border-left-color:var(--accent);color:#fff}
+.ex-item.done{color:var(--green)}
+.ex-item.done .ex-check{color:var(--green)}
+.ex-check{width:14px;font-size:11px;flex-shrink:0;color:var(--border)}
+.ex-title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.diff-badge{
+  font-size:9px;padding:1px 5px;border-radius:3px;flex-shrink:0;font-weight:700;
+}
+.diff-1{background:#1a3a1a;color:var(--green)}
+.diff-2{background:#3a2a1a;color:#e5a050}
+.diff-3{background:#3a1a1a;color:var(--error)}
+
+/* ===== Main area ===== */
+.main-area{flex:1;display:flex;min-width:0;overflow:hidden}
+
+/* ===== Challenge pane ===== */
+#challenge-pane{
+  width:300px;flex-shrink:0;
+  background:var(--sidebar);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.cp-header{
+  padding:14px 16px 10px;
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.cp-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.nav-btn{
+  background:var(--btn);border:1px solid var(--border);color:var(--text);
+  border-radius:var(--r);padding:4px 10px;font-size:11px;cursor:pointer;
+  transition:background .15s;
+}
+.nav-btn:hover{background:var(--btn-h)}
+.nav-btn:disabled{opacity:.3;cursor:not-allowed}
+.ex-counter{font-size:11px;color:var(--text-dim)}
+
+.ex-meta{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ex-type-badge{
+  font-size:10px;padding:2px 8px;border-radius:3px;
+  background:#2a3a4a;color:var(--tag, #9cdcfe);font-weight:600;
+}
+.ex-num{font-size:20px;font-weight:700;color:var(--text-bright);line-height:1.2}
+.ex-name{font-size:13px;font-weight:600;color:var(--text-bright);margin-bottom:6px}
+.ex-desc{font-size:12px;color:var(--text-dim);line-height:1.6}
+
+.cp-body{flex:1;overflow-y:auto;padding:14px 16px}
+
+.cp-section-title{
+  font-size:10px;font-weight:700;color:var(--text-dim);
+  text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;
+}
+
+/* Steps */
+.steps{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.step{
+  display:flex;gap:8px;align-items:flex-start;
+  font-size:12px;line-height:1.5;color:var(--text);
+}
+.step-num{
+  width:18px;height:18px;border-radius:50%;
+  background:var(--accent);color:#fff;font-size:10px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;
+}
+.step.done-step .step-num{background:var(--green)}
+.step.done-step .step-text{color:var(--text-dim);text-decoration:line-through}
+
+/* Hints */
+.hints{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.hint-card{
+  background:#1e2a35;border:1px solid #2a3a4a;border-radius:var(--r);
+  padding:8px 10px;font-size:11.5px;line-height:1.5;color:#9cdcfe;
+}
+.hint-card code{
+  background:#0d1a22;border-radius:3px;padding:1px 5px;
+  font-family:var(--font-code);font-size:11px;color:var(--orange);
+}
+.hint-locked{
+  background:#222;border:1px dashed #333;border-radius:var(--r);
+  padding:8px 10px;font-size:11px;color:#555;text-align:center;cursor:pointer;
+  transition:border-color .15s,color .15s;
+}
+.hint-locked:hover{border-color:#555;color:var(--text-dim)}
+
+/* Action buttons */
+.cp-actions{padding:12px 16px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+.action-btn{
+  background:var(--btn);color:var(--text);border:1px solid var(--border);
+  border-radius:var(--r);padding:7px 12px;font-size:12px;cursor:pointer;
+  transition:background .15s,border-color .15s;text-align:center;font-weight:500;
+}
+.action-btn:hover{background:var(--btn-h);border-color:#555}
+.action-btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.action-btn-primary:hover{background:var(--accent-h);border-color:var(--accent-h)}
+.action-btn-green{background:#1a3a1a;color:var(--green);border-color:#2a5a2a}
+.action-btn-green:hover{background:#1e4a1e}
+
+/* Success banner */
+#success-banner{
+  display:none;
+  background:linear-gradient(90deg,#1a3a1a,#1e4a1e);
+  border:1px solid var(--green);border-radius:var(--r);
+  padding:10px 12px;font-size:12px;color:var(--green);
+  text-align:center;font-weight:600;line-height:1.5;
+  margin-bottom:8px;
+}
+#success-banner.visible{display:block}
+
+/* ===== Editor/Preview split ===== */
+.editor-preview{flex:1;display:flex;min-width:0;overflow:hidden}
+#editor-wrap{
+  display:flex;flex-direction:column;
+  flex:1;border-right:1px solid var(--border);overflow:hidden;
+}
+#preview-wrap{display:flex;flex-direction:column;flex:1;overflow:hidden}
+
+.pane-header{
+  background:var(--header);border-bottom:1px solid var(--border);
+  padding:0 14px;height:34px;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-shrink:0;font-size:11px;color:var(--text-dim);font-weight:500;
+  letter-spacing:.4px;text-transform:uppercase;
+}
+.pane-tab{color:var(--text);border-bottom:2px solid var(--accent);padding-bottom:2px}
+
+#editor{
+  flex:1;width:100%;background:var(--panel);color:var(--text);
+  border:none;outline:none;resize:none;
+  font-family:var(--font-code);font-size:13.5px;line-height:1.7;
+  padding:16px;tab-size:2;-webkit-font-smoothing:antialiased;
+}
+#editor::selection{background:#264f78}
+
+#preview-scroll{
+  flex:1;overflow:auto;background:var(--panel);
+  display:flex;align-items:flex-start;justify-content:center;padding:24px;
+}
+#preview{max-width:100%;min-width:200px}
+#preview svg{max-width:100%;height:auto}
+
+/* error */
+#error-box{
+  background:var(--error-bg);border-top:2px solid #6e2020;
+  padding:8px 14px;font-size:11.5px;color:var(--error);
+  font-family:var(--font-code);display:none;flex-shrink:0;
+  max-height:80px;overflow-y:auto;white-space:pre-wrap;line-height:1.5;
+}
+#error-box.visible{display:block}
+
+/* ===== Status bar ===== */
+#statusbar{
+  background:#007acc;height:22px;
+  display:flex;align-items:center;padding:0 12px;gap:16px;
+  font-size:11px;color:rgba(255,255,255,.9);flex-shrink:0;user-select:none;
+}
+#status-indicator{font-weight:700}
+
+/* ===== Free mode ===== */
+#free-sample-bar{
+  background:var(--sidebar);border-bottom:1px solid var(--border);
+  padding:6px 14px;display:flex;align-items:center;gap:6px;
+  flex-shrink:0;overflow-x:auto;flex-wrap:nowrap;
+}
+.sample-chip{
+  background:#2a3a4a;color:#9cdcfe;border:1px solid #2a4a6a;
+  border-radius:4px;padding:3px 10px;font-size:11px;cursor:pointer;
+  white-space:nowrap;transition:background .15s;
+}
+.sample-chip:hover{background:#334d66}
+.sample-chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* ===== Solution overlay ===== */
+#solution-overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;
+  align-items:center;justify-content:center;
+}
+#solution-overlay.visible{display:flex}
+.solution-modal{
+  background:#252526;border:1px solid #555;border-radius:8px;
+  width:560px;max-width:90vw;max-height:80vh;display:flex;flex-direction:column;overflow:hidden;
+}
+.sol-header{
+  background:var(--header);border-bottom:1px solid var(--border);
+  padding:12px 16px;display:flex;align-items:center;justify-content:space-between;
+}
+.sol-header h3{font-size:13px;font-weight:600;color:var(--text)}
+.sol-close{background:none;border:none;color:var(--text-dim);font-size:18px;cursor:pointer;padding:2px 6px;border-radius:4px}
+.sol-close:hover{background:var(--btn);color:var(--text)}
+.sol-body{padding:16px;overflow-y:auto}
+.sol-body pre{
+  background:#1a1a1a;border:1px solid var(--border);border-radius:var(--r);
+  padding:14px;font-family:var(--font-code);font-size:12.5px;color:var(--orange);
+  line-height:1.65;overflow-x:auto;white-space:pre;margin-bottom:12px;
+}
+.sol-footer{padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end}
+.sol-copy-btn,.sol-use-btn{
+  background:var(--btn);color:var(--text);border:1px solid var(--border);
+  border-radius:var(--r);padding:6px 14px;font-size:12px;cursor:pointer;transition:background .15s;
+}
+.sol-use-btn{background:var(--accent);color:#fff;border-color:var(--accent)}
+.sol-use-btn:hover{background:var(--accent-h)}
+.sol-copy-btn:hover{background:var(--btn-h)}
+  </style>
+</head>
+<body>
+
+<!-- ===== Header ===== -->
+<header>
+  <div class="logo">🧜 Mermaid Dojo<span class="logo-sub">記法トレーニング</span></div>
+  <div class="mode-tabs">
+    <button class="mode-tab active" data-mode="challenge">🎯 チャレンジ</button>
+    <button class="mode-tab" data-mode="free">✏️ フリー練習</button>
+  </div>
+  <div class="header-right">
+    <span class="progress-label" id="progress-label">0 / 0 クリア</span>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
+  </div>
+</header>
+
+<main>
+
+<!-- ===== Sidebar ===== -->
+<div id="sidebar">
+  <div class="sidebar-header">演習一覧</div>
+  <div id="exercise-list"></div>
+</div>
+
+<!-- ===== Main area ===== -->
+<div class="main-area" id="main-area">
+
+  <!-- Challenge pane -->
+  <div id="challenge-pane">
+    <div class="cp-header">
+      <div class="cp-nav">
+        <button class="nav-btn" id="btn-prev">← 前へ</button>
+        <span class="ex-counter" id="ex-counter">1 / 20</span>
+        <button class="nav-btn" id="btn-next">次へ →</button>
+      </div>
+      <div class="ex-meta">
+        <span class="ex-type-badge" id="ex-type">フローチャート</span>
+        <span class="diff-badge" id="ex-diff-badge">初級</span>
+      </div>
+      <div class="ex-num" id="ex-num">#01</div>
+      <div class="ex-name" id="ex-name">演習タイトル</div>
+      <div class="ex-desc" id="ex-desc">説明文</div>
+    </div>
+
+    <div class="cp-body">
+      <div class="cp-section-title">📋 手順</div>
+      <div class="steps" id="steps"></div>
+
+      <div class="cp-section-title">💡 ヒント</div>
+      <div class="hints" id="hints"></div>
+    </div>
+
+    <div class="cp-actions">
+      <div id="success-banner">✅ クリア！よくできました！<br><span style="font-size:11px;opacity:.8">次の演習に進みましょう</span></div>
+      <button class="action-btn action-btn-green" id="btn-hint">ヒントを1つ見る</button>
+      <button class="action-btn action-btn-primary" id="btn-next-ex">次の演習へ →</button>
+      <button class="action-btn" id="btn-solution">💡 解答を見る</button>
+      <button class="action-btn" id="btn-reset">リセット</button>
+    </div>
+  </div>
+
+  <!-- Editor + Preview -->
+  <div class="editor-preview">
+    <div id="editor-wrap">
+      <div class="pane-header">
+        <span class="pane-tab">エディタ</span>
+        <span id="char-count">0 文字</span>
+      </div>
+      <!-- free mode sample bar (hidden in challenge) -->
+      <div id="free-sample-bar" style="display:none">
+        <span style="font-size:11px;color:var(--text-dim);white-space:nowrap">サンプル:</span>
+      </div>
+      <textarea id="editor" spellcheck="false" autocomplete="off" placeholder="ここにMermaid記法を入力してください…"></textarea>
+      <div id="error-box"></div>
+    </div>
+    <div id="preview-wrap">
+      <div class="pane-header">
+        <span class="pane-tab">プレビュー</span>
+        <span id="render-ms"></span>
+      </div>
+      <div id="preview-scroll"><div id="preview"><span style="color:#555;font-size:13px">コードを入力するとプレビューが表示されます</span></div></div>
+    </div>
+  </div>
+
+</div><!-- /main-area -->
+</main>
+
+<div id="statusbar">
+  <span id="status-indicator">● Ready</span>
+  <span>Mermaid 10.x</span>
+  <span id="mode-label">チャレンジモード</span>
+</div>
+
+<!-- Solution modal -->
+<div id="solution-overlay">
+  <div class="solution-modal">
+    <div class="sol-header">
+      <h3>📖 解答コード</h3>
+      <button class="sol-close" id="sol-close">✕</button>
+    </div>
+    <div class="sol-body">
+      <pre id="sol-code"></pre>
+    </div>
+    <div class="sol-footer">
+      <button class="sol-copy-btn" id="sol-copy">コピー</button>
+      <button class="sol-use-btn" id="sol-use">エディタに貼り付け</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =====================================================
+// EXERCISES DATA
+// =====================================================
+const EXERCISES = [
+  // ── フローチャート ──────────────────────────────
+  {
+    id: 1, type: 'フローチャート', diff: 1,
+    title: '3つのノードをつなごう',
+    desc: '最もシンプルなフローチャートです。3つのノードを矢印でつないでみましょう。',
+    steps: [
+      'flowchart TD と書いて開始する',
+      'A --> B と書いてノードAからBへの矢印を作る',
+      'B --> C でBからCをつなぐ',
+    ],
+    hints: [
+      '最初の行は <code>flowchart TD</code>（上→下方向）',
+      'ノードIDは英字1文字でもOKです。例: <code>A --> B</code>',
+      'ノードに名前をつけるには <code>A[スタート]</code> のように書きます',
+    ],
+    starter: 'flowchart TD\n  ',
+    solution: `flowchart TD
+  A[スタート] --> B[処理]
+  B --> C[終わり]`,
+  },
+  {
+    id: 2, type: 'フローチャート', diff: 1,
+    title: '条件分岐を作ろう',
+    desc: 'ひし形の条件分岐ノードを使って「はい/いいえ」の分岐を表現しましょう。',
+    steps: [
+      'ひし形ノードは {} を使う: B{条件}',
+      '分岐ラベルは矢印に書く: B -- はい --> C',
+      'もう一方の分岐: B -- いいえ --> D',
+    ],
+    hints: [
+      'ひし形ノードは <code>B{ログイン済み?}</code> のように書きます',
+      'ラベル付き矢印: <code>B -- はい --> C</code> または <code>B -->|はい| C</code>',
+      '試してみよう: 「ログイン済み？」でダッシュボードかログイン画面に分岐させる',
+    ],
+    starter: 'flowchart TD\n  A[開始] --> B{ログイン済み?}\n  ',
+    solution: `flowchart TD
+  A[開始] --> B{ログイン済み?}
+  B -- はい --> C[ダッシュボード]
+  B -- いいえ --> D[ログインページ]`,
+  },
+  {
+    id: 3, type: 'フローチャート', diff: 2,
+    title: 'ノードの形を使い分けよう',
+    desc: '四角・丸角・スタジアム・円など様々なノード形状を使ってみましょう。',
+    steps: [
+      '四角: A[テキスト]',
+      '角丸: B(テキスト)',
+      'スタジアム（開始/終了）: C([テキスト])',
+      '円: D((テキスト))',
+      'ひし形: E{テキスト}',
+    ],
+    hints: [
+      '開始・終了には <code>([スタジアム])</code> がよく使われます',
+      '六角形は <code>{{テキスト}}</code>、非対称は <code>>テキスト]</code>',
+      '全部つなぐ必要はありません。5種類のノードをそれぞれ1つ書いてみましょう',
+    ],
+    starter: 'flowchart LR\n  ',
+    solution: `flowchart LR
+  A([開始]) --> B[処理A]
+  B --> C(処理B)
+  C --> D{判定}
+  D --> E((完了))`,
+  },
+  {
+    id: 4, type: 'フローチャート', diff: 2,
+    title: 'スタイルを付けよう',
+    desc: 'style命令でノードに色をつけてみましょう。',
+    steps: [
+      '通常通りフローチャートを書く',
+      'style A fill:#007acc,color:#fff と書いてノードを色付け',
+      '別のノードにも異なる色を付けてみる',
+    ],
+    hints: [
+      '<code>style ノードID fill:背景色,color:文字色,stroke:枠色</code>',
+      '例: <code>style A fill:#4ec9b0,color:#000,stroke:none</code>',
+      'エラーノードには赤 <code>#6e2020</code>、成功には緑 <code>#1a3a1a</code> が映えます',
+    ],
+    starter: 'flowchart TD\n  A[成功] --> B[失敗]\n\n  style A ',
+    solution: `flowchart TD
+  A[成功] --> B[失敗]
+
+  style A fill:#1a3a1a,color:#4ec9b0,stroke:#2a5a2a
+  style B fill:#3e1a1a,color:#f48771,stroke:#6e2020`,
+  },
+  {
+    id: 5, type: 'フローチャート', diff: 3,
+    title: 'サブグラフでグループ化',
+    desc: 'subgraph を使って関連するノードをグループにまとめましょう。',
+    steps: [
+      'subgraph グループ名 で開始',
+      'グループ内のノードを書く',
+      'end でグループを閉じる',
+      'グループ間に矢印を引く',
+    ],
+    hints: [
+      '<code>subgraph フロントエンド\\n  A --> B\\nend</code>',
+      'サブグラフ自体を矢印でつなぐこともできます',
+      'サブグラフIDを指定して方向を変える: <code>subgraph id[ラベル]</code>',
+    ],
+    starter: 'flowchart LR\n  subgraph フロント\n    ',
+    solution: `flowchart LR
+  subgraph フロント
+    A[ブラウザ] --> B[React]
+  end
+  subgraph バックエンド
+    C[API] --> D[DB]
+  end
+  B --> C`,
+  },
+
+  // ── シーケンス図 ────────────────────────────────
+  {
+    id: 6, type: 'シーケンス図', diff: 1,
+    title: 'はじめてのシーケンス図',
+    desc: '2人の参加者がメッセージをやり取りするシーケンス図を書きましょう。',
+    steps: [
+      'sequenceDiagram と書いて開始',
+      'participant A と participant B を定義',
+      'A->>B: メッセージ でAからBへのメッセージ',
+      'B-->>A: 返答 で点線の返答',
+    ],
+    hints: [
+      '<code>A->>B: メッセージ</code> は実線、<code>B-->>A: 返答</code> は点線',
+      '<code>participant ユーザー</code> で参加者を明示的に定義できます',
+      '<code>actor ユーザー</code> で人型のアイコンになります',
+    ],
+    starter: 'sequenceDiagram\n  participant A as ユーザー\n  participant B as サーバー\n  ',
+    solution: `sequenceDiagram
+  participant A as ユーザー
+  participant B as サーバー
+  A->>B: ログインリクエスト
+  B-->>A: トークン返却`,
+  },
+  {
+    id: 7, type: 'シーケンス図', diff: 2,
+    title: 'alt で条件分岐',
+    desc: 'alt/else/end を使って成功・失敗の処理を書きましょう。',
+    steps: [
+      '基本のシーケンスを書く',
+      'alt 認証成功 でブロック開始',
+      'else 認証失敗 で別の処理',
+      'end でブロックを閉じる',
+    ],
+    hints: [
+      '<code>alt 条件\\n  処理\\nelse\\n  別処理\\nend</code>',
+      '<code>opt オプション処理\\n  ...\\nend</code> も使えます',
+      'alt の中に普通のメッセージを書きます',
+    ],
+    starter: 'sequenceDiagram\n  actor U as ユーザー\n  participant API\n  U->>API: ログイン\n  alt 成功\n    ',
+    solution: `sequenceDiagram
+  actor U as ユーザー
+  participant API
+  U->>API: ログイン
+  alt 成功
+    API-->>U: 200 OK
+  else 失敗
+    API-->>U: 401 Unauthorized
+  end`,
+  },
+  {
+    id: 8, type: 'シーケンス図', diff: 2,
+    title: 'loop とactivate',
+    desc: 'ループ処理と activate/deactivate でライフラインを表現しましょう。',
+    steps: [
+      'activate 参加者 でライフライン開始（太線）',
+      'deactivate 参加者 で終了',
+      'loop ラベル / end でループ',
+    ],
+    hints: [
+      '<code>activate API</code> → 処理 → <code>deactivate API</code>',
+      '<code>loop 3回まで\\n  ...\\nend</code>',
+      'autonumber を冒頭に書くと番号が自動付与されます',
+    ],
+    starter: 'sequenceDiagram\n  autonumber\n  participant C as クライアント\n  participant S as サーバー\n  loop ポーリング\n    ',
+    solution: `sequenceDiagram
+  autonumber
+  participant C as クライアント
+  participant S as サーバー
+  loop ポーリング
+    C->>S: GET /status
+    activate S
+    S-->>C: レスポンス
+    deactivate S
+  end`,
+  },
+
+  // ── ER図 ────────────────────────────────────────
+  {
+    id: 9, type: 'ER図', diff: 1,
+    title: 'エンティティを定義しよう',
+    desc: 'erDiagram で1つのエンティティと属性を書きましょう。',
+    steps: [
+      'erDiagram と書いて開始',
+      'エンティティ名 { で開始',
+      '型名 フィールド名 を行ごとに書く',
+      '} で閉じる',
+    ],
+    hints: [
+      '<code>USER {\\n  int id PK\\n  string name\\n}</code>',
+      'PK = Primary Key、FK = Foreign Key、UK = Unique Key',
+      '型はstring,int,datetime,textなど自由に書けます',
+    ],
+    starter: 'erDiagram\n  USER {\n    ',
+    solution: `erDiagram
+  USER {
+    int id PK
+    string email UK
+    string name
+    datetime created_at
+  }`,
+  },
+  {
+    id: 10, type: 'ER図', diff: 2,
+    title: 'リレーションを書こう',
+    desc: '2つのエンティティをリレーションでつなぎましょう。',
+    steps: [
+      'USERとPOSTの2つのエンティティを書く',
+      'POST に user_id FK を追加',
+      'USER ||--o{ POST : "投稿する" でリレーション',
+    ],
+    hints: [
+      '<code>||--o{</code> = 1対多（必須-任意）',
+      '<code>||--||</code> = 1対1、<code>}o--o{</code> = 多対多',
+      'リレーションのラベルは <code>: "ラベル"</code> で書きます',
+    ],
+    starter: 'erDiagram\n  USER {\n    int id PK\n    string name\n  }\n  POST {\n    int id PK\n    int user_id FK\n    string title\n  }\n  ',
+    solution: `erDiagram
+  USER {
+    int id PK
+    string name
+  }
+  POST {
+    int id PK
+    int user_id FK
+    string title
+  }
+  USER ||--o{ POST : "投稿する"`,
+  },
+
+  // ── クラス図 ────────────────────────────────────
+  {
+    id: 11, type: 'クラス図', diff: 1,
+    title: 'クラスを定義しよう',
+    desc: 'classDiagram で1つのクラスを定義してみましょう。',
+    steps: [
+      'classDiagram と書いて開始',
+      'class 名前 { で開始',
+      '+型 フィールド名 でパブリックフィールド',
+      '+メソッド名() で戻り値なしのメソッド',
+    ],
+    hints: [
+      '<code>+</code>=public, <code>-</code>=private, <code>#</code>=protected',
+      'メソッドは <code>+getName() String</code> のように戻り値を書けます',
+      '型付きフィールドは <code>+String name</code> のように書きます',
+    ],
+    starter: 'classDiagram\n  class Animal {\n    ',
+    solution: `classDiagram
+  class Animal {
+    +String name
+    +int age
+    +makeSound() String
+    +move() void
+  }`,
+  },
+  {
+    id: 12, type: 'クラス図', diff: 2,
+    title: '継承を表現しよう',
+    desc: '親クラスと子クラスの継承関係を書きましょう。',
+    steps: [
+      'Animal クラスを定義する',
+      'Dog クラスを定義する',
+      'Animal <|-- Dog : 継承 でつなぐ',
+    ],
+    hints: [
+      '<code>Animal <|-- Dog</code> でDogがAnimalを継承',
+      '<code>A *-- B</code> = コンポジション、<code>A o-- B</code> = 集約',
+      '<code>A --> B</code> = 関連、<code>A ..> B</code> = 依存',
+    ],
+    starter: 'classDiagram\n  class Animal {\n    +String name\n    +makeSound() String\n  }\n  class Dog {\n    +fetch() void\n  }\n  ',
+    solution: `classDiagram
+  class Animal {
+    +String name
+    +makeSound() String
+  }
+  class Dog {
+    +fetch() void
+    +makeSound() String
+  }
+  Animal <|-- Dog : 継承`,
+  },
+
+  // ── 状態遷移図 ──────────────────────────────────
+  {
+    id: 13, type: '状態遷移図', diff: 1,
+    title: '状態遷移の基本',
+    desc: '3つの状態と遷移を持つシンプルな状態遷移図を書きましょう。',
+    steps: [
+      'stateDiagram-v2 と書いて開始',
+      '[*] --> 状態A で初期遷移',
+      '状態A --> 状態B : イベント名',
+      '状態B --> [*] で終了状態',
+    ],
+    hints: [
+      '<code>[*]</code> は開始・終了を表す特殊な記号です',
+      '<code>状態A --> 状態B : クリック</code> でラベル付き遷移',
+      '状態名にスペースを入れたい場合は日本語もOKです',
+    ],
+    starter: 'stateDiagram-v2\n  [*] --> 未着手\n  ',
+    solution: `stateDiagram-v2
+  [*] --> 未着手
+  未着手 --> 進行中 : 開始
+  進行中 --> 完了 : 完成
+  完了 --> [*]`,
+  },
+  {
+    id: 14, type: '状態遷移図', diff: 2,
+    title: 'ネストした状態',
+    desc: '状態の中に別の状態をネストして複合状態を表現しましょう。',
+    steps: [
+      '外側の状態を定義する',
+      '状態名 { で内部状態を開始',
+      '内部で [*] --> サブ状態 を書く',
+      '} で閉じる',
+    ],
+    hints: [
+      '<code>進行中 {\\n  [*] --> コーディング\\n  コーディング --> テスト\\n}</code>',
+      '内部状態は外部から見ると単一の状態として扱われます',
+      'note right of 状態名 : メモ でノートを追加できます',
+    ],
+    starter: 'stateDiagram-v2\n  [*] --> 進行中\n  state 進行中 {\n    ',
+    solution: `stateDiagram-v2
+  [*] --> 進行中
+  state 進行中 {
+    [*] --> コーディング
+    コーディング --> テスト
+    テスト --> コーディング : バグ発見
+    テスト --> [*] : 完成
+  }
+  進行中 --> 完了`,
+  },
+
+  // ── ガントチャート ──────────────────────────────
+  {
+    id: 15, type: 'ガントチャート', diff: 2,
+    title: 'ガントチャートの基本',
+    desc: 'プロジェクトのタスクをガントチャートで表現しましょう。',
+    steps: [
+      'gantt と書いて開始',
+      'dateFormat YYYY-MM-DD で日付フォーマット指定',
+      'section セクション名 でセクション区切り',
+      'タスク名 :done, id, 開始日, 期間 でタスク追加',
+    ],
+    hints: [
+      'タスク状態: <code>done</code>=完了, <code>active</code>=進行中, <code>crit</code>=重要',
+      '期間の書き方: <code>7d</code>=7日, <code>2w</code>=2週間',
+      '<code>after id</code> で別タスクの後に配置できます',
+    ],
+    starter: 'gantt\n  title 開発スケジュール\n  dateFormat YYYY-MM-DD\n  section 設計\n    要件定義 :done, req, 2026-01-01, 7d\n    ',
+    solution: `gantt
+  title 開発スケジュール
+  dateFormat YYYY-MM-DD
+  section 設計
+    要件定義 :done, req, 2026-01-01, 7d
+    UI設計   :done, ui, after req, 5d
+  section 開発
+    実装     :active, dev, after ui, 14d
+    テスト   :crit, test, after dev, 7d`,
+  },
+
+  // ── 円グラフ ────────────────────────────────────
+  {
+    id: 16, type: '円グラフ', diff: 1,
+    title: '円グラフを作ろう',
+    desc: 'pie チャートでデータの割合を可視化しましょう。',
+    steps: [
+      'pie title タイトル と書いて開始',
+      '"ラベル" : 数値 でデータを追加',
+      '3〜5個のデータを追加する',
+    ],
+    hints: [
+      '<code>pie title 売上構成\\n  "商品A" : 45\\n  "商品B" : 30</code>',
+      '数値は実際の割合でなくても自動的に計算されます',
+      'showData を追加すると値が表示されます',
+    ],
+    starter: 'pie title 技術スタック\n  ',
+    solution: `pie title 技術スタック
+  "TypeScript" : 40
+  "Python" : 25
+  "Go" : 20
+  "その他" : 15`,
+  },
+
+  // ── マインドマップ ──────────────────────────────
+  {
+    id: 17, type: 'マインドマップ', diff: 2,
+    title: 'マインドマップを作ろう',
+    desc: 'mindmap でアイデアを階層的に整理しましょう。',
+    steps: [
+      'mindmap と書いて開始',
+      'root((中心テーマ)) でルートノード',
+      'インデントで子ノードを追加',
+      'さらにインデントで孫ノードを追加',
+    ],
+    hints: [
+      'ルートは <code>root((テキスト))</code>、子は2スペースインデント',
+      'ノード形状: <code>[四角]</code> <code>(角丸)</code> <code>((円))</code> <code>)バング(</code>',
+      '絵文字も使えます: <code>🎯 目標</code>',
+    ],
+    starter: 'mindmap\n  root((プログラミング))\n    ',
+    solution: `mindmap
+  root((プログラミング))
+    言語
+      JavaScript
+      Python
+      Go
+    フレームワーク
+      React
+      FastAPI
+    ツール
+      Git
+      Docker`,
+  },
+
+  // ── Git グラフ ──────────────────────────────────
+  {
+    id: 18, type: 'Gitグラフ', diff: 2,
+    title: 'Gitブランチを表現しよう',
+    desc: 'gitGraph でGitのブランチ操作をビジュアル化しましょう。',
+    steps: [
+      'gitGraph と書いて開始',
+      'commit でコミットを追加',
+      'branch ブランチ名 で新しいブランチ',
+      'checkout ブランチ名 でブランチ切り替え',
+      'merge ブランチ名 でマージ',
+    ],
+    hints: [
+      '<code>commit id: "コミットメッセージ"</code>',
+      'デフォルトブランチはmainです',
+      '<code>gitGraph LR:</code> で左から右に表示できます',
+    ],
+    starter: 'gitGraph\n  commit id: "init"\n  branch develop\n  checkout develop\n  ',
+    solution: `gitGraph
+  commit id: "init"
+  branch develop
+  checkout develop
+  commit id: "機能追加"
+  commit id: "バグ修正"
+  checkout main
+  merge develop id: "v1.0"
+  commit id: "リリース" tag: "v1.0"`,
+  },
+
+  // ── 象限チャート ────────────────────────────────
+  {
+    id: 19, type: '象限チャート', diff: 3,
+    title: '優先度マトリクスを作ろう',
+    desc: 'quadrantChart でタスクや機能の優先度を可視化しましょう。',
+    steps: [
+      'quadrantChart と書いて開始',
+      'x-axis と y-axis で軸の説明を設定',
+      'quadrant-1〜4 で各象限のラベル',
+      '項目名: [x値, y値] でプロット（0〜1）',
+    ],
+    hints: [
+      '<code>x-axis コスト低 --> コスト高</code>',
+      '<code>y-axis 効果低 --> 効果高</code>',
+      '値は0〜1の小数で指定: <code>機能A: [0.3, 0.8]</code>',
+    ],
+    starter: 'quadrantChart\n  title 機能優先度\n  x-axis コスト低 --> コスト高\n  y-axis 価値低 --> 価値高\n  quadrant-1 すぐやる\n  quadrant-2 計画に入れる\n  quadrant-3 後回し\n  quadrant-4 再検討\n  ',
+    solution: `quadrantChart
+  title 機能優先度
+  x-axis コスト低 --> コスト高
+  y-axis 価値低 --> 価値高
+  quadrant-1 すぐやる
+  quadrant-2 計画に入れる
+  quadrant-3 後回し
+  quadrant-4 再検討
+  ダークモード: [0.2, 0.9]
+  多言語対応: [0.8, 0.85]
+  通知機能: [0.3, 0.7]
+  テーマ: [0.4, 0.3]`,
+  },
+  {
+    id: 20, type: 'シーケンス図', diff: 3,
+    title: '本格的なAPIフロー',
+    desc: '認証付きAPIリクエストの完全なシーケンス図を書きましょう。',
+    steps: [
+      'actor と participant を使い分ける',
+      'activate/deactivate でライフラインを表現',
+      'autonumber で自動番号付け',
+      'alt で成功/失敗の条件分岐',
+      'Note でコメントを追加',
+    ],
+    hints: [
+      '<code>Note over A,B: コメント</code> でノードをまたぐノートを追加',
+      '<code>rect rgb(0,100,0)</code> 〜 <code>end</code> で背景色を付けられます',
+      'ステップ数が多いので、まず基本のフローを書いてから肉付けしましょう',
+    ],
+    starter: 'sequenceDiagram\n  autonumber\n  actor U as ユーザー\n  participant F as フロント\n  participant API as APIサーバー\n  participant DB as DB\n  ',
+    solution: `sequenceDiagram
+  autonumber
+  actor U as ユーザー
+  participant F as フロント
+  participant API as APIサーバー
+  participant DB as DB
+  U->>F: ログインボタン押下
+  F->>API: POST /auth/login
+  activate API
+  API->>DB: ユーザー検索
+  DB-->>API: ユーザー情報
+  API->>API: パスワード検証
+  alt 認証成功
+    API-->>F: 200 OK + JWT
+    F-->>U: ダッシュボード表示
+  else 認証失敗
+    API-->>F: 401 Unauthorized
+    F-->>U: エラー表示
+  end
+  deactivate API`,
+  },
+];
+
+// =====================================================
+// FREE MODE SAMPLES
+// =====================================================
+const FREE_SAMPLES = {
+  'フローチャート': `flowchart TD
+  A([開始]) --> B{条件}
+  B -- Yes --> C[処理A]
+  B -- No --> D[処理B]
+  C --> E([終了])
+  D --> E`,
+  'シーケンス図': `sequenceDiagram
+  actor U as ユーザー
+  participant API
+  U->>API: リクエスト
+  API-->>U: レスポンス`,
+  'ER図': `erDiagram
+  USER {
+    int id PK
+    string name
+    string email UK
+  }
+  POST {
+    int id PK
+    int user_id FK
+    string title
+  }
+  USER ||--o{ POST : "投稿"`,
+  'クラス図': `classDiagram
+  class Animal {
+    +String name
+    +makeSound() void
+  }
+  class Dog {
+    +fetch() void
+  }
+  Animal <|-- Dog`,
+  '状態遷移図': `stateDiagram-v2
+  [*] --> 待機
+  待機 --> 動作中 : 開始
+  動作中 --> 待機 : 停止
+  動作中 --> [*] : 終了`,
+  'ガントチャート': `gantt
+  dateFormat YYYY-MM-DD
+  section Phase 1
+    タスクA :done, a, 2026-01-01, 7d
+    タスクB :active, b, after a, 5d`,
+  '円グラフ': `pie title 構成比
+  "A" : 40
+  "B" : 30
+  "C" : 20
+  "D" : 10`,
+  'マインドマップ': `mindmap
+  root((中心))
+    トピック1
+      詳細1
+      詳細2
+    トピック2`,
+  'Gitグラフ': `gitGraph
+  commit
+  branch dev
+  checkout dev
+  commit
+  checkout main
+  merge dev`,
+};
+
+// =====================================================
+// APP STATE
+// =====================================================
+let currentMode = 'challenge';
+let currentExIdx = 0;
+let unlockedHints = 0;
+let completed = JSON.parse(localStorage.getItem('mermaid_dojo_done') || '[]');
+let renderTimer = null;
+let diagramId = 0;
+
+// =====================================================
+// MERMAID INIT
+// =====================================================
+mermaid.initialize({
+  startOnLoad: false,
+  theme: 'dark',
+  securityLevel: 'loose',
+  flowchart: { useMaxWidth: true, curve: 'basis' },
+  sequence: { useMaxWidth: true },
+  er: { useMaxWidth: true },
+  gantt: { useMaxWidth: true },
+});
+
+// =====================================================
+// DOM REFS
+// =====================================================
+const editor       = document.getElementById('editor');
+const preview      = document.getElementById('preview');
+const errorBox     = document.getElementById('error-box');
+const charCount    = document.getElementById('char-count');
+const renderMs     = document.getElementById('render-ms');
+const statusInd    = document.getElementById('status-indicator');
+const modeLabel    = document.getElementById('mode-label');
+const progressBar  = document.getElementById('progress-bar');
+const progressLbl  = document.getElementById('progress-label');
+const successBanner= document.getElementById('success-banner');
+const hintContainer= document.getElementById('hints');
+const stepsContainer=document.getElementById('steps');
+const exList       = document.getElementById('exercise-list');
+const sampleBar    = document.getElementById('free-sample-bar');
+
+// =====================================================
+// RENDER
+// =====================================================
+async function renderDiagram() {
+  const code = editor.value.trim();
+  if (!code) {
+    preview.innerHTML = '<span style="color:#555;font-size:13px">コードを入力するとプレビューが表示されます</span>';
+    hideError();
+    return;
+  }
+  const t0 = performance.now();
+  try {
+    const id = `m${++diagramId}`;
+    const { svg } = await mermaid.render(id, code);
+    preview.innerHTML = svg;
+    hideError();
+    const ms = Math.round(performance.now() - t0);
+    renderMs.textContent = `${ms}ms`;
+    statusInd.textContent = '● OK';
+    statusInd.style.color = '#4ec9b0';
+
+    // challenge: check if code looks meaningful (non-trivial length)
+    if (currentMode === 'challenge') {
+      const ex = EXERCISES[currentExIdx];
+      if (code.length > ex.starter.trim().length + 15) {
+        markSuccess();
+      }
+    }
+  } catch (e) {
+    showError(e.message || String(e));
+    statusInd.textContent = '● Error';
+    statusInd.style.color = '#f48771';
+  }
+}
+
+function scheduleRender() {
+  clearTimeout(renderTimer);
+  renderTimer = setTimeout(renderDiagram, 350);
+}
+
+function showError(msg) {
+  let m = msg.replace(/^Error:/i,'').replace(/Parse error on line (\d+)/i,'$1行目でパースエラー').trim();
+  errorBox.textContent = '⚠ ' + m;
+  errorBox.classList.add('visible');
+}
+function hideError() {
+  errorBox.classList.remove('visible');
+  errorBox.textContent = '';
+}
+
+// =====================================================
+// EXERCISE UI
+// =====================================================
+function loadExercise(idx) {
+  currentExIdx = idx;
+  unlockedHints = 0;
+  successBanner.classList.remove('visible');
+
+  const ex = EXERCISES[idx];
+  document.getElementById('ex-counter').textContent = `${idx+1} / ${EXERCISES.length}`;
+  document.getElementById('ex-num').textContent = `#${String(ex.id).padStart(2,'0')}`;
+  document.getElementById('ex-name').textContent = ex.title;
+  document.getElementById('ex-desc').textContent = ex.desc;
+  document.getElementById('ex-type').textContent = ex.type;
+
+  const db = document.getElementById('ex-diff-badge');
+  const labels = ['','初級','中級','上級'];
+  const classes = ['','diff-1','diff-2','diff-3'];
+  db.textContent = labels[ex.diff];
+  db.className = 'diff-badge ' + classes[ex.diff];
+
+  // steps
+  stepsContainer.innerHTML = '';
+  ex.steps.forEach((s,i) => {
+    const div = document.createElement('div');
+    div.className = 'step';
+    div.innerHTML = `<div class="step-num">${i+1}</div><div class="step-text">${s}</div>`;
+    stepsContainer.appendChild(div);
+  });
+
+  // hints — show locked state
+  renderHints();
+
+  // editor
+  editor.value = ex.starter || '';
+  charCount.textContent = `${editor.value.length} 文字`;
+  renderDiagram();
+
+  // mark active in sidebar
+  document.querySelectorAll('.ex-item').forEach((el,i)=>{
+    el.classList.toggle('active', i === idx);
+  });
+
+  // prev/next buttons
+  document.getElementById('btn-prev').disabled = idx === 0;
+  document.getElementById('btn-next').disabled = idx === EXERCISES.length - 1;
+
+  // check already done
+  if (completed.includes(ex.id)) {
+    successBanner.classList.add('visible');
+  }
+}
+
+function renderHints() {
+  const ex = EXERCISES[currentExIdx];
+  hintContainer.innerHTML = '';
+  ex.hints.forEach((h, i) => {
+    if (i < unlockedHints) {
+      const div = document.createElement('div');
+      div.className = 'hint-card';
+      div.innerHTML = h;
+      hintContainer.appendChild(div);
+    } else {
+      const div = document.createElement('div');
+      div.className = 'hint-locked';
+      div.textContent = i === unlockedHints ? `ヒント ${i+1} を見る（クリック）` : `ヒント ${i+1}`;
+      if (i === unlockedHints) {
+        div.addEventListener('click', unlockNextHint);
+      }
+      hintContainer.appendChild(div);
+    }
+  });
+  // update hint button
+  const btnHint = document.getElementById('btn-hint');
+  if (unlockedHints >= ex.hints.length) {
+    btnHint.textContent = 'ヒントをすべて表示済み';
+    btnHint.disabled = true;
+  } else {
+    btnHint.textContent = `ヒントを見る (${unlockedHints}/${ex.hints.length})`;
+    btnHint.disabled = false;
+  }
+}
+
+function unlockNextHint() {
+  const ex = EXERCISES[currentExIdx];
+  if (unlockedHints < ex.hints.length) {
+    unlockedHints++;
+    renderHints();
+  }
+}
+
+function markSuccess() {
+  const ex = EXERCISES[currentExIdx];
+  if (!completed.includes(ex.id)) {
+    completed.push(ex.id);
+    localStorage.setItem('mermaid_dojo_done', JSON.stringify(completed));
+    updateProgress();
+    buildSidebar();
+  }
+  successBanner.classList.add('visible');
+}
+
+function updateProgress() {
+  const pct = Math.round((completed.length / EXERCISES.length) * 100);
+  progressBar.style.width = pct + '%';
+  progressLbl.textContent = `${completed.length} / ${EXERCISES.length} クリア`;
+}
+
+// =====================================================
+// SIDEBAR
+// =====================================================
+function buildSidebar() {
+  exList.innerHTML = '';
+  const groups = {};
+  EXERCISES.forEach(ex => {
+    if (!groups[ex.type]) groups[ex.type] = [];
+    groups[ex.type].push(ex);
+  });
+  Object.entries(groups).forEach(([type, exs]) => {
+    const label = document.createElement('div');
+    label.className = 'ex-group-label';
+    label.textContent = type;
+    exList.appendChild(label);
+    exs.forEach(ex => {
+      const idx = EXERCISES.indexOf(ex);
+      const done = completed.includes(ex.id);
+      const item = document.createElement('div');
+      item.className = 'ex-item' + (done ? ' done' : '') + (idx === currentExIdx ? ' active' : '');
+      item.innerHTML = `<span class="ex-check">${done ? '✓' : '○'}</span><span class="ex-title">${ex.title}</span><span class="diff-badge ${['','diff-1','diff-2','diff-3'][ex.diff]}">${['','★','★★','★★★'][ex.diff]}</span>`;
+      item.addEventListener('click', () => {
+        if (currentMode !== 'challenge') switchMode('challenge');
+        loadExercise(idx);
+      });
+      exList.appendChild(item);
+    });
+  });
+}
+
+// =====================================================
+// MODE SWITCHING
+// =====================================================
+function switchMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-tab').forEach(t => t.classList.toggle('active', t.dataset.mode === mode));
+
+  const challengePane = document.getElementById('challenge-pane');
+  const sidebar = document.getElementById('sidebar');
+
+  if (mode === 'challenge') {
+    challengePane.style.display = 'flex';
+    sidebar.style.display = 'flex';
+    sampleBar.style.display = 'none';
+    modeLabel.textContent = 'チャレンジモード';
+    loadExercise(currentExIdx);
+  } else {
+    challengePane.style.display = 'none';
+    sidebar.style.display = 'none';
+    sampleBar.style.display = 'flex';
+    modeLabel.textContent = 'フリー練習モード';
+    successBanner.classList.remove('visible');
+    editor.value = Object.values(FREE_SAMPLES)[0];
+    charCount.textContent = `${editor.value.length} 文字`;
+    renderDiagram();
+    // activate first chip
+    document.querySelectorAll('.sample-chip').forEach((c,i) => c.classList.toggle('active', i===0));
+  }
+}
+
+// =====================================================
+// FREE MODE SAMPLE BAR
+// =====================================================
+function buildSampleBar() {
+  const label = document.createElement('span');
+  label.style.cssText = 'font-size:11px;color:var(--text-dim);white-space:nowrap';
+  label.textContent = 'サンプル:';
+  sampleBar.appendChild(label);
+
+  Object.entries(FREE_SAMPLES).forEach(([name, code], i) => {
+    const chip = document.createElement('button');
+    chip.className = 'sample-chip' + (i===0?' active':'');
+    chip.textContent = name;
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.sample-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      editor.value = code;
+      charCount.textContent = `${code.length} 文字`;
+      renderDiagram();
+    });
+    sampleBar.appendChild(chip);
+  });
+}
+
+// =====================================================
+// EVENTS
+// =====================================================
+editor.addEventListener('input', () => {
+  charCount.textContent = `${editor.value.length} 文字`;
+  scheduleRender();
+});
+
+editor.addEventListener('keydown', e => {
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const s = editor.selectionStart, end = editor.selectionEnd;
+    editor.value = editor.value.substring(0,s) + '  ' + editor.value.substring(end);
+    editor.selectionStart = editor.selectionEnd = s + 2;
+  }
+});
+
+document.getElementById('btn-prev').addEventListener('click', () => {
+  if (currentExIdx > 0) loadExercise(currentExIdx - 1);
+});
+document.getElementById('btn-next').addEventListener('click', () => {
+  if (currentExIdx < EXERCISES.length - 1) loadExercise(currentExIdx + 1);
+});
+document.getElementById('btn-next-ex').addEventListener('click', () => {
+  if (currentExIdx < EXERCISES.length - 1) loadExercise(currentExIdx + 1);
+});
+
+document.getElementById('btn-hint').addEventListener('click', unlockNextHint);
+
+document.getElementById('btn-reset').addEventListener('click', () => {
+  const ex = EXERCISES[currentExIdx];
+  editor.value = ex.starter || '';
+  charCount.textContent = `${editor.value.length} 文字`;
+  unlockedHints = 0;
+  renderHints();
+  successBanner.classList.remove('visible');
+  renderDiagram();
+});
+
+document.getElementById('btn-solution').addEventListener('click', () => {
+  const ex = EXERCISES[currentExIdx];
+  document.getElementById('sol-code').textContent = ex.solution;
+  document.getElementById('solution-overlay').classList.add('visible');
+});
+document.getElementById('sol-close').addEventListener('click', () => {
+  document.getElementById('solution-overlay').classList.remove('visible');
+});
+document.getElementById('solution-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('solution-overlay')) {
+    document.getElementById('solution-overlay').classList.remove('visible');
+  }
+});
+document.getElementById('sol-copy').addEventListener('click', () => {
+  const ex = EXERCISES[currentExIdx];
+  navigator.clipboard.writeText(ex.solution);
+  document.getElementById('sol-copy').textContent = '✓ コピー済み';
+  setTimeout(() => document.getElementById('sol-copy').textContent = 'コピー', 1500);
+});
+document.getElementById('sol-use').addEventListener('click', () => {
+  const ex = EXERCISES[currentExIdx];
+  editor.value = ex.solution;
+  charCount.textContent = `${editor.value.length} 文字`;
+  document.getElementById('solution-overlay').classList.remove('visible');
+  renderDiagram();
+  markSuccess();
+});
+
+document.querySelectorAll('.mode-tab').forEach(tab => {
+  tab.addEventListener('click', () => switchMode(tab.dataset.mode));
+});
+
+// =====================================================
+// INIT
+// =====================================================
+buildSidebar();
+buildSampleBar();
+updateProgress();
+loadExercise(0);
+</script>
+</body>
+</html>
